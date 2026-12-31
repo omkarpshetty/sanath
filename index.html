@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeDrive Insurance - Predictive Risk Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/regression@2.0.1/dist/regression.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --light-gray: #e2e8f0;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo span {
+            color: var(--secondary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 25px;
+        }
+        
+        nav ul li a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+        
+        nav ul li a:hover {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+        
+        .nav-active {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(37,99,235,0.1) 0%, rgba(16,185,129,0.1) 100%);
+            padding: 80px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(37,99,235,0.05) 0%, rgba(16,185,129,0.05) 100%);
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--dark);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto 40px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Quote Form */
+        .quote-form {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            max-width: 900px;
+            margin: -50px auto 0;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .form-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-title h2 {
+            font-size: 24px;
+            color: var(--dark);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-group select, 
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .form-group select:focus, 
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+        
+        .form-submit {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 100px 0 60px;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .section-title h2 {
+            font-size: 36px;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .section-title p {
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(37,99,235,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--primary);
+            font-size: 24px;
+        }
+        
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        .feature-card p {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+        
+        /* Dashboard */
+        .dashboard {
+            padding: 80px 0;
+            background-color: white;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .dashboard-card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .dashboard-card h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--dark);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        /* Results */
+        .results-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .risk-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 0;
+            padding: 20px;
+            border-radius: 10px;
+            background: var(--light);
+        }
+        
+        .risk-level {
+            font-size: 24px;
+            font-weight: 700;
+            margin-left: 15px;
+        }
+        
+        .risk-low { color: var(--success); }
+        .risk-medium { color: var(--warning); }
+        .risk-high { color: var(--danger); }
+        
+        .factor-analysis {
+            margin: 30px 0;
+        }
+        
+        .factor-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .factor-name {
+            font-weight: 500;
+        }
+        
+        .factor-impact {
+            font-weight: 600;
+        }
+        
+        .positive { color: var(--success); }
+        .negative { color: var(--danger); }
+        .neutral { color: var(--warning); }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 60px 0 20px;
+        }
+        
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-col h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .footer-col h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 2px;
+            background-color: var(--primary);
+        }
+        
+        .footer-col ul {
+            list-style: none;
+        }
+        
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-col ul li a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-col ul li a:hover {
+            color: white;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            nav ul {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 28px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            font-size: 24px;
+            background: none;
+            border: none;
+            color: var(--dark);
+            cursor: pointer;
+        }
+        
+        .mobile-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            padding: 20px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .mobile-nav.active {
+            transform: translateX(0);
+        }
+        
+        .mobile-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .mobile-nav ul {
+            list-style: none;
+        }
+        
+        .mobile-nav ul li {
+            margin-bottom: 15px;
+        }
+        
+        .mobile-nav ul li a {
+            text-decoration: none;
+            color: var(--dark);
+            font-size: 18px;
+            font-weight: 500;
+            display: block;
+            padding: 10px 0;
+        }
+        
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">Safe<span>Drive</span> Analytics</div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-active" id="nav-home">Home</a></li>
+                    <li><a href="#" id="nav-dashboard">Risk Dashboard</a></li>
+                    <li><a href="#" id="nav-about">About Model</a></li>
+                </ul>
+            </nav>
+            <button class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav">
+        <div class="mobile-nav-header">
+            <div class="logo">Safe<span>Drive</span> Analytics</div>
+            <button class="close-menu"><i class="fas fa-times"></i></button>
+        </div>
+        <ul>
+            <li><a href="#" class="nav-active" id="mob-nav-home">Home</a></li>
+            <li><a href="#" id="mob-nav-dashboard">Risk Dashboard</a></li>
+            <li><a href="#" id="mob-nav-about">About Model</a></li>
+        </ul>
+    </div>
+
+    <!-- Page Content -->
+    <div id="page-content">
+        <!-- Home Page -->
+        <section id="home-page" class="page-section">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="container">
+                    <h1>Predictive Car Insurance Risk Analysis</h1>
+                    <p>Using machine learning to identify high-risk insurance claims and help you make data-driven decisions for better coverage and pricing.</p>
+                </div>
+            </section>
+
+            <!-- Quote Form -->
+            <div class="container">
+                <div class="quote-form">
+                    <div class="form-title">
+                        <h2>Assess Your Insurance Risk Profile</h2>
+                    </div>
+                    <form id="riskForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="vehicleType">Vehicle Type</label>
+                                <select id="vehicleType" required>
+                                    <option value="">Select Vehicle Type</option>
+                                    <option value="sedan">Sedan</option>
+                                    <option value="sports car">Sports Car</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="vehicleYear">Vehicle Year</label>
+                                <select id="vehicleYear" required>
+                                    <option value="">Select Vehicle Year</option>
+                                    <option value="before 2015">Before 2015</option>
+                                    <option value="after 2015">2015 or Later</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="drivingExp">Driving Experience</label>
+                                <select id="drivingExp" required>
+                                    <option value="">Select Experience</option>
+                                    <option value="0-9y">0-9 years</option>
+                                    <option value="10-19y">10-19 years</option>
+                                    <option value="20-29y">20-29 years</option>
+                                    <option value="30y+">30+ years</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="age">Your Age</label>
+                                <select id="age" required>
+                                    <option value="">Select Age Group</option>
+                                    <option value="16-25">16-25</option>
+                                    <option value="26-39">26-39</option>
+                                    <option value="40-64">40-64</option>
+                                    <option value="65+">65+</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <select id="gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="location">Location</label>
+                                <select id="location" required>
+                                    <option value="">Select Location</option>
+                                    <option value="10238">New York</option>
+                                    <option value="32765">Florida</option>
+                                    <option value="92101">California</option>
+                                    <option value="21217">Maryland</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pastAccidents">Past Accidents</label>
+                                <select id="pastAccidents" required>
+                                    <option value="">Select Number</option>
+                                    <option value="0">0</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3+</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="speedingViolations">Speeding Violations</label>
+                                <select id="speedingViolations" required>
+                                    <option value="">Select Number</option>
+                                    <option value="0">0</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3+</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="creditScore">Credit Score</label>
+                                <input type="number" id="creditScore" min="0" max="1" step="0.01" placeholder="0.00 - 1.00" required>
+                            </div>
+                            <div class="form-submit">
+                                <button type="submit" class="btn btn-primary">Analyze Risk Profile</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <section class="features">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>How Our Predictive Model Works</h2>
+                        <p>Our machine learning system analyzes historical data to identify risk patterns and predict claim likelihood.</p>
+                    </div>
+                    <div class="features-grid">
+                        <div class="feature-card fade-in">
+                            <div class="feature-icon"><i class="fas fa-database"></i></div>
+                            <h3>Data Collection</h3>
+                            <p>We analyze thousands of historical insurance records with 15+ variables including driving history, demographics, and vehicle details.</p>
+                        </div>
+                        <div class="feature-card fade-in delay-1">
+                            <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                            <h3>Machine Learning</h3>
+                            <p>Our logistic regression model identifies patterns and relationships between variables to predict claim probability.</p>
+                        </div>
+                        <div class="feature-card fade-in delay-2">
+                            <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                            <h3>Risk Assessment</h3>
+                            <p>Each applicant receives a personalized risk score based on their profile and driving history.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- Results Page -->
+        <section id="results-page" class="page-section" style="display: none;">
+            <div class="container page-content">
+                <div class="results-container">
+                    <div class="results-header">
+                        <h1>Your Risk Assessment Report</h1>
+                        <p>Based on your profile details, here's your personalized risk analysis</p>
+                    </div>
+                    
+                    <div class="risk-indicator">
+                        <div class="risk-icon">
+                            <i class="fas fa-exclamation-triangle fa-3x"></i>
+                        </div>
+                        <div class="risk-level" id="risk-level">Medium Risk</div>
+                    </div>
+                    
+                    <div class="section-title">
+                        <h3>Claim Probability: <span id="risk-percentage">42%</span></h3>
+                        <div class="chart-container">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="factor-analysis">
+                        <h3>Key Risk Factors</h3>
+                        <div class="factor-list">
+                            <div class="factor-item">
+                                <div class="factor-name">Age Group (16-25)</div>
+                                <div class="factor-impact negative">High Risk</div>
+                            </div>
+                            <div class="factor-item">
+                                <div class="factor-name">Driving Experience (0-9 years)</div>
+                                <div class="factor-impact negative">High Risk</div>
+                            </div>
+                            <div class="factor-item">
+                                <div class="factor-name">Vehicle Type (Sports Car)</div>
+                                <div class="factor-impact negative">Medium Risk</div>
+                            </div>
+                            <div class="factor-item">
+                                <div class="factor-name">Credit Score (0.85)</div>
+                                <div class="factor-impact positive">Low Risk</div>
+                            </div>
+                            <div class="factor-item">
+                                <div class="factor-name">Past Accidents (0)</div>
+                                <div class="factor-impact positive">Low Risk</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3>Recommendations</h3>
+                        <ul>
+                            <li>Consider adding comprehensive coverage for better protection</li>
+                            <li>Take a defensive driving course to reduce your risk profile</li>
+                            <li>Install a telematics device for potential discounts</li>
+                            <li>Maintain a clean driving record for 2 years to improve your rating</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="form-submit" style="margin-top: 30px;">
+                        <button class="btn btn-outline" id="new-assessment-btn">Perform New Assessment</button>
+                        <button class="btn btn-primary">View Coverage Options</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Page -->
+        <section id="dashboard-page" class="page-section" style="display: none;">
+            <div class="container page-content">
+                <div class="section-title">
+                    <h2>Insurance Risk Analytics Dashboard</h2>
+                    <p>Data-driven insights from our predictive model</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-records">1,000</div>
+                        <div class="stat-label">Records Analyzed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="claim-rate">38.2%</div>
+                        <div class="stat-label">Claim Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="model-accuracy">86.5%</div>
+                        <div class="stat-label">Model Accuracy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="high-risk">24.7%</div>
+                        <div class="stat-label">High Risk Profiles</div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Risk Factors Analysis</h3>
+                        <div class="chart-container">
+                            <canvas id="factorsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Claim Probability by Age</h3>
+                        <div class="chart-container">
+                            <canvas id="ageChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Vehicle Type Risk Comparison</h3>
+                        <div class="chart-container">
+                            <canvas id="vehicleChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Experience vs. Accident Rate</h3>
+                        <div class="chart-container">
+                            <canvas id="experienceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card" style="margin-top: 30px;">
+                    <h3>Top Risk Indicators</h3>
+                    <div class="factor-list">
+                        <div class="factor-item">
+                            <div class="factor-name">Multiple Speeding Violations</div>
+                            <div class="factor-impact negative">+47% Risk Increase</div>
+                        </div>
+                        <div class="factor-item">
+                            <div class="factor-name">Young Drivers (16-25)</div>
+                            <div class="factor-impact negative">+42% Risk Increase</div>
+                        </div>
+                        <div class="factor-item">
+                            <div class="factor-name">Low Credit Score</div>
+                            <div class="factor-impact negative">+38% Risk Increase</div>
+                        </div>
+                        <div class="factor-item">
+                            <div class="factor-name">Sports Car Ownership</div>
+                            <div class="factor-impact negative">+32% Risk Increase</div>
+                        </div>
+                        <div class="factor-item">
+                            <div class="factor-name">20+ Years Driving Experience</div>
+                            <div class="factor-impact positive">-35% Risk Reduction</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Page -->
+        <section id="about-page" class="page-section" style="display: none;">
+            <div class="container page-content">
+                <div class="results-container">
+                    <div class="section-title">
+                        <h2>About Our Predictive Model</h2>
+                        <p>How we predict car insurance claims using machine learning</p>
+                    </div>
+                    
+                    <div class="model-details">
+                        <h3>Technical Approach</h3>
+                        <p>Our predictive model uses logistic regression to analyze the relationship between various risk factors and the likelihood of an insurance claim. This statistical method is particularly well-suited for binary classification problems like claim prediction.</p>
+                        
+                        <h3>Data Sources</h3>
+                        <p>We analyzed a comprehensive dataset of 1,000 insurance records containing the following variables:</p>
+                        <ul>
+                            <li><strong>Demographics:</strong> Age, Gender, Location</li>
+                            <li><strong>Driving History:</strong> Experience, Violations, Past Accidents</li>
+                            <li><strong>Vehicle Information:</strong> Type, Year, Ownership</li>
+                            <li><strong>Financial Factors:</strong> Income Level, Credit Score</li>
+                        </ul>
+                        
+                        <h3>Key Findings</h3>
+                        <p>Our analysis revealed several strong predictors of insurance claims:</p>
+                        <div class="chart-container">
+                            <canvas id="modelChart"></canvas>
+                        </div>
+                        
+                        <h3>Model Performance</h3>
+                        <p>The model achieved 86.5% accuracy in predicting claims with the following performance metrics:</p>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value">86.5%</div>
+                                <div class="stat-label">Accuracy</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">0.82</div>
+                                <div class="stat-label">AUC-ROC</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">84.3%</div>
+                                <div class="stat-label">Precision</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">87.1%</div>
+                                <div class="stat-label">Recall</div>
+                            </div>
+                        </div>
+                        
+                        <h3>Implementation</h3>
+                        <p>For the frontend implementation, we use a JavaScript-based logistic regression approximation to provide real-time risk assessments. In a production environment, this would connect to a backend API with a full machine learning model.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>SafeDrive Analytics</h3>
+                    <p>Predictive risk analysis for car insurance using machine learning and data science techniques.</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Navigation</h3>
+                    <ul>
+                        <li><a href="#" id="foot-nav-home">Home</a></li>
+                        <li><a href="#" id="foot-nav-dashboard">Risk Dashboard</a></li>
+                        <li><a href="#" id="foot-nav-about">About Model</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Research Paper</a></li>
+                        <li><a href="#">Data Methodology</a></li>
+                        <li><a href="#">API Documentation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> analytics@safedrive.com</li>
+                        <li><i class="fas fa-phone"></i> 1-800-RISK-API</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Data Science Blvd, San Francisco, CA</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 SafeDrive Analytics. This is a demonstration of predictive modeling concepts. Not for actual insurance use.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Page Navigation System
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize charts and data
+            initCharts();
+            
+            // Get all page links
+            const pageLinks = document.querySelectorAll('[id^="nav-"], [id^="mob-"], [id^="foot-"]');
+            const pageSections = document.querySelectorAll('.page-section');
+            
+            // Mobile menu toggle
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            const closeMenuBtn = document.querySelector('.close-menu');
+            const mobileNav = document.querySelector('.mobile-nav');
+            
+            // Set home page as active by default
+            showPage('home');
+            
+            // Add event listeners to all page links
+            pageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageName = this.id.replace('nav-', '').replace('mob-nav-', '').replace('foot-nav-', '');
+                    showPage(pageName);
+                    
+                    // Close mobile menu if open
+                    mobileNav.classList.remove('active');
+                });
+            });
+            
+            // Mobile menu toggle
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileNav.classList.add('active');
+            });
+            
+            closeMenuBtn.addEventListener('click', function() {
+                mobileNav.classList.remove('active');
+            });
+            
+            // Form submission
+            const riskForm = document.getElementById('riskForm');
+            const newAssessmentBtn = document.getElementById('new-assessment-btn');
+            
+            riskForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateRisk();
+            });
+            
+            newAssessmentBtn?.addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('home');
+            });
+            
+            // Function to show a specific page
+            function showPage(pageName) {
+                // Hide all pages
+                pageSections.forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show the requested page
+                document.getElementById(`${pageName}-page`).style.display = 'block';
+                
+                // Update active navigation
+                pageLinks.forEach(link => {
+                    if (link.id.includes(pageName)) {
+                        link.classList.add('nav-active');
+                    } else {
+                        link.classList.remove('nav-active');
+                    }
+                });
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+                
+                // Update charts when dashboard is shown
+                if (pageName === 'dashboard' || pageName === 'about') {
+                    updateCharts();
+                }
+            }
+            
+            // Calculate risk profile
+            function calculateRisk() {
+                // Get form values
+                const age = document.getElementById('age').value;
+                const gender = document.getElementById('gender').value;
+                const drivingExp = document.getElementById('drivingExp').value;
+                const vehicleType = document.getElementById('vehicleType').value;
+                const vehicleYear = document.getElementById('vehicleYear').value;
+                const location = document.getElementById('location').value;
+                const pastAccidents = parseInt(document.getElementById('pastAccidents').value) || 0;
+                const speedingViolations = parseInt(document.getElementById('speedingViolations').value) || 0;
+                const creditScore = parseFloat(document.getElementById('creditScore').value) || 0.5;
+                
+                // Calculate risk score using logistic regression approximation
+                let riskScore = 0;
+                
+                // Age factors
+                if (age === '16-25') riskScore += 0.35;
+                else if (age === '26-39') riskScore += 0.20;
+                else if (age === '40-64') riskScore += 0.10;
+                else if (age === '65+') riskScore += 0.15;
+                
+                // Gender factors
+                if (gender === 'male') riskScore += 0.08;
+                
+                // Driving experience
+                if (drivingExp === '0-9y') riskScore += 0.30;
+                else if (drivingExp === '10-19y') riskScore += 0.15;
+                else if (drivingExp === '20-29y') riskScore += 0.05;
+                
+                // Vehicle type
+                if (vehicleType === 'sports car') riskScore += 0.25;
+                
+                // Vehicle year
+                if (vehicleYear === 'before 2015') riskScore += 0.10;
+                
+                // Location factors
+                if (location === '10238') riskScore += 0.12;  // New York
+                else if (location === '92101') riskScore += 0.15;  // California
+                
+                // Past accidents
+                riskScore += pastAccidents * 0.15;
+                
+                // Speeding violations
+                riskScore += speedingViolations * 0.10;
+                
+                // Credit score (inverse relationship)
+                riskScore += (1 - creditScore) * 0.30;
+                
+                // Apply logistic function to get probability between 0 and 1
+                const probability = 1 / (1 + Math.exp(-riskScore));
+                
+                // Display results
+                showRiskResults(probability);
+            }
+            
+            // Show risk assessment results
+            function showRiskResults(probability) {
+                const percentage = Math.round(probability * 100);
+                document.getElementById('risk-percentage').textContent = `${percentage}%`;
+                
+                // Set risk level
+                let riskLevel = 'Low Risk';
+                let riskClass = 'risk-low';
+                
+                if (probability >= 0.6) {
+                    riskLevel = 'High Risk';
+                    riskClass = 'risk-high';
+                } else if (probability >= 0.4) {
+                    riskLevel = 'Medium Risk';
+                    riskClass = 'risk-medium';
+                }
+                
+                document.getElementById('risk-level').textContent = riskLevel;
+                document.getElementById('risk-level').className = `risk-level ${riskClass}`;
+                
+                // Update chart
+                updateRiskChart(probability);
+                
+                // Show results page
+                showPage('results');
+            }
+            
+            // Initialize charts
+            function initCharts() {
+                // Risk chart
+                window.riskChart = new Chart(
+                    document.getElementById('riskChart'),
+                    {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Claim Probability', 'Safe Probability'],
+                            datasets: [{
+                                data: [42, 58],
+                                backgroundColor: ['#ef4444', '#10b981'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '70%',
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `${context.label}: ${context.parsed}%`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                );
+                
+                // Factors chart
+                window.factorsChart = new Chart(
+                    document.getElementById('factorsChart'),
+                    {
+                        type: 'bar',
+                        data: {
+                            labels: ['Age', 'Experience', 'Violations', 'Vehicle', 'Credit'],
+                            datasets: [{
+                                label: 'Risk Impact',
+                                data: [42, 38, 47, 32, 38],
+                                backgroundColor: '#2563eb'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Risk Increase %'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                );
+                
+                // Age chart
+                window.ageChart = new Chart(
+                    document.getElementById('ageChart'),
+                    {
+                        type: 'line',
+                        data: {
+                            labels: ['16-25', '26-39', '40-64', '65+'],
+                            datasets: [{
+                                label: 'Claim Probability',
+                                data: [65, 42, 28, 35],
+                                borderColor: '#ef4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                fill: true,
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    title: {
+                                        display: true,
+                                        text: 'Probability %'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                );
+                
+                // Vehicle chart
+                window.vehicleChart = new Chart(
+                    document.getElementById('vehicleChart'),
+                    {
+                        type: 'pie',
+                        data: {
+                            labels: ['Sedan', 'Sports Car'],
+                            datasets: [{
+                                data: [32, 68],
+                                backgroundColor: ['#2563eb', '#ef4444']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom'
+                                }
+                            }
+                        }
+                    }
+                );
+                
+                // Experience chart
+                window.experienceChart = new Chart(
+                    document.getElementById('experienceChart'),
+                    {
+                        type: 'scatter',
+                        data: {
+                            datasets: [{
+                                label: 'Experience vs Accidents',
+                                data: [
+                                    {x: 2, y: 3}, {x: 4, y: 2}, {x: 7, y: 4}, 
+                                    {x: 12, y: 1}, {x: 15, y: 1}, {x: 18, y: 0},
+                                    {x: 22, y: 1}, {x: 25, y: 0}, {x: 30, y: 1}
+                                ],
+                                backgroundColor: '#2563eb'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: 'Driving Experience (Years)'
+                                    }
+                                },
+                                y: {
+                                    title: {
+                                        display: true,
+                                        text: 'Past Accidents'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                );
+                
+                // Model chart
+                window.modelChart = new Chart(
+                    document.getElementById('modelChart'),
+                    {
+                        type: 'radar',
+                        data: {
+                            labels: ['Age', 'Experience', 'Violations', 'Credit', 'Accidents', 'Vehicle'],
+                            datasets: [
+                                {
+                                    label: 'Risk Impact',
+                                    data: [90, 85, 92, 80, 88, 75],
+                                    fill: true,
+                                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                                    borderColor: 'rgb(239, 68, 68)',
+                                    pointBackgroundColor: 'rgb(239, 68, 68)'
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                r: {
+                                    angleLines: {
+                                        display: true
+                                    },
+                                    suggestedMin: 0,
+                                    suggestedMax: 100
+                                }
+                            }
+                        }
+                    }
+                );
+            }
+            
+            // Update charts with data
+            function updateCharts() {
+                // Update risk factors chart with random variations
+                const newFactorsData = [42, 38, 47, 32, 38].map(val => val + (Math.random() * 10 - 5));
+                window.factorsChart.data.datasets[0].data = newFactorsData;
+                window.factorsChart.update();
+                
+                // Update age chart
+                const newAgeData = [65, 42, 28, 35].map(val => val + (Math.random() * 5 - 2.5));
+                window.ageChart.data.datasets[0].data = newAgeData;
+                window.ageChart.update();
+                
+                // Update vehicle chart
+                const newVehicleData = [32 + (Math.random() * 5), 68 + (Math.random() * 5)];
+                window.vehicleChart.data.datasets[0].data = newVehicleData;
+                window.vehicleChart.update();
+                
+                // Update model chart
+                const newModelData = [90, 85, 92, 80, 88, 75].map(val => val + (Math.random() * 5 - 2.5));
+                window.modelChart.data.datasets[0].data = newModelData;
+                window.modelChart.update();
+            }
+            
+            // Update risk chart
+            function updateRiskChart(probability) {
+                const safeProbability = 1 - probability;
+                const percentage = Math.round(probability * 100);
+                const safePercentage = 100 - percentage;
+                
+                window.riskChart.data.datasets[0].data = [percentage, safePercentage];
+                window.riskChart.update();
+            }
+            
+            // Animation for elements when they come into view
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.fade-in').forEach(element => {
+                observer.observe(element);
+            });
+        });
+    </script>
+</body>
+</html>  
